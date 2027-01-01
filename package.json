@@ -1,0 +1,19 @@
+{
+  "name": "hostgrid-nginx-multi-app-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency multi-application Node.js suite (portal, docs-site, workspace SPA, and multi-instance API) for practicing Nginx virtual hosts, subpath routing, SPA fallback, and upstream load balancing.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:replicas": "node scripts/dev.js --replicas",
+    "dev:portal": "node apps/portal/server.js",
+    "dev:docs": "node apps/docs-site/server.js",
+    "dev:workspace": "node apps/workspace/server.js",
+    "dev:api": "node apps/api/server.js",
+    "verify": "node scripts/verify.js"
+  }
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Headers and Replicas: Hostgrid Docs</title>
+  <meta name="description" content="Forwarded header expectations, secret redaction, upstream replica identity, and timeout testing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./index.html">
+        <svg class="brand__mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 3.5h8.5L16 7v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M6.5 10h7M6.5 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__name">Hostgrid Docs</span>
+      </a>
+
+      <nav class="nav" aria-label="Documentation">
+        <a class="nav__link" href="./index.html">Contracts</a>
+        <a class="nav__link" href="./routing.html">Routing</a>
+        <a class="nav__link" href="./headers.html" aria-current="page">Headers</a>
+        <a class="nav__link" id="portal-back-link" href="../">Portal</a>
+      </nav>
+
+      <span class="chip chip--cool measured" id="request-chip">Checking origin</span>
+    </div>
+  </header>
+
+  <main id="main" class="container doc-layout">
+    <aside class="doc-sidebar" aria-label="On this page">
+      <div class="search-box">
+        <label class="search-box__label" for="doc-search">Filter topics</label>
+        <input class="input" id="doc-search" type="search" placeholder="Search headers, replicas..." autocomplete="off">
+      </div>
+      <nav class="side-nav" aria-label="Sections">
+        <a class="side-nav__link" href="./index.html">Overview and port matrix</a>
+        <a class="side-nav__link" href="./routing.html">Hosts and subpaths</a>
+        <a class="side-nav__link" href="./headers.html" aria-current="page">Headers and replicas</a>
+      </nav>
+    </aside>
+
+    <article class="doc-content">
+      <header class="doc-head">
+        <h1>Headers and replicas</h1>
+        <p class="lead">Every server exposes <code class="measured">/info</code> so you can verify what arrives upstream without adding debug logging.</p>
+      </header>
+
+      <p class="status-line" id="filter-status" role="status" aria-live="polite"></p>
+
+      <section class="doc-section" data-searchable="forwarded headers host x-real-ip x-forwarded-for x-forwarded-proto x-forwarded-host x-proxy-by redacted">
+        <h2>Expected proxy headers</h2>
+        <p>A server treats a request as proxied (<code class="measured">viaProxy: true</code>) when at least one of these headers is present:</p>
+        <ul class="spec-list">
+          <li><code class="measured">Host</code> preserves the public hostname requested by the client.</li>
+          <li><code class="measured">X-Real-IP</code> identifies the client IP seen by Nginx.</li>
+          <li><code class="measured">X-Forwarded-For</code> appends the proxy chain.</li>
+          <li><code class="measured">X-Forwarded-Proto</code> reports <code class="measured">http</code> or <code class="measured">https</code>.</li>
+          <li><code class="measured">X-Forwarded-Host</code> and optional <code class="measured">X-Proxy-By</code> identify the proxy edge.</li>
+        </ul>
+        <p>Sensitive headers (<code class="measured">Authorization</code>, <code class="measured">Cookie</code>, <code class="measured">Proxy-Authorization</code>) are always shown as <code class="measured">&lt;redacted&gt;</code> in JSON output.</p>
+      </section>
+
+      <section class="doc-section" data-searchable="upstream replicas api-1 api-2 4003 4004 load balancing stateful memory">
+        <h2>API replicas and state</h2>
+        <p>Running <code class="measured">npm run dev:replicas</code> starts <code class="measured">api-1</code> on <code class="measured">:4003</code> and <code class="measured">api-2</code> on <code class="measured">:4004</code>. Every response includes <code class="measured">X-Service-Instance</code> and a JSON <code class="measured">instance</code> field.</p>
+        <p>Checklist tasks are stored in memory inside each API process. When you create a task through a round-robin upstream without a shared database, only the replica that handled the <code class="measured">POST</code> will hold it, which demonstrates why stateless backends matter.</p>
+      </section>
+
+      <section class="doc-section" data-searchable="cors origin local subdomain dev timeout slow">
+        <h2>CORS and timeouts</h2>
+        <p>In local development, responses reflect <code class="measured">Origin</code> headers matching <code class="measured">localhost</code>, <code class="measured">127.0.0.1</code>, or <code class="measured">*.local</code> so Portal can probe sibling subdomains from the browser. Override the allowlist with <code class="measured">CORS_ALLOW_ORIGIN</code> (comma-separated origins) when using custom domains.</p>
+        <p>Use <code class="measured">/api/slow?ms=2000</code> (clamped to <code class="measured">0..5000 ms</code>) to test upstream read timeouts and gateway error pages.</p>
+      </section>
+
+      <nav class="pager" aria-label="Previous page">
+        <a class="pager__link" href="./routing.html">Previous: Hosts and subpaths</a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Hostgrid Docs</span>
+      <span class="measured" id="docs-origin"></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

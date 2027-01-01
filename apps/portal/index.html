@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hostgrid Portal: Multi-App Hosting Lab</title>
+  <meta name="description" content="Live host matrix, header inspector, and replica burst probe for practicing multi-application deployment behind Nginx.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./">
+        <svg class="brand__mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor"/>
+        </svg>
+        <span class="brand__name">Hostgrid</span>
+      </a>
+
+      <nav class="nav" aria-label="Applications">
+        <a class="nav__link" href="#matrix" aria-current="page">Matrix</a>
+        <a class="nav__link" href="#inspector">Inspector</a>
+        <a class="nav__link" href="#replicas">Replicas</a>
+        <a class="nav__link" data-app-link="docs-site" href="./docs/">Docs</a>
+        <a class="nav__link" data-app-link="workspace" href="./workspace/">Workspace</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="btn btn--primary" id="probe-all-btn" type="button">Probe all</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container main">
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="page-head__copy">
+        <h1 id="page-title">Multi-application host matrix</h1>
+        <p class="lead">Probe each application directly, through subpaths, or via virtual hosts to verify routing, headers, and upstream balance.</p>
+      </div>
+
+      <div class="mode-bar" role="group" aria-label="Routing mode">
+        <div class="seg" role="radiogroup" aria-label="Target resolution mode">
+          <input type="radio" name="mode" id="mode-direct" value="direct">
+          <label for="mode-direct">Direct</label>
+          <input type="radio" name="mode" id="mode-subpath" value="subpath">
+          <label for="mode-subpath">Subpath</label>
+          <input type="radio" name="mode" id="mode-subdomain" value="subdomain">
+          <label for="mode-subdomain">Subdomain</label>
+        </div>
+
+        <div class="domain-field" id="domain-field" hidden>
+          <label class="domain-field__label" for="domain-input">Base domain</label>
+          <input class="input" id="domain-input" type="text" value="local" autocomplete="off" spellcheck="false" placeholder="local">
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-strip" aria-label="Current probe summary">
+      <div class="summary-cell">
+        <span class="summary-cell__label">Reachable</span>
+        <span class="summary-cell__value measured" id="stat-reachable">0 / 4</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-cell__label">Proxied</span>
+        <span class="summary-cell__value measured" id="stat-proxied">0 / 4</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-cell__label">Mode</span>
+        <span class="summary-cell__value measured" id="stat-mode">direct</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-cell__label">Last check</span>
+        <span class="summary-cell__value measured" id="stat-updated">Not run</span>
+      </div>
+    </section>
+
+    <p class="status-line" id="probe-status" role="status" aria-live="polite">Select a mode or probe all four applications.</p>
+
+    <section class="panel" id="matrix" aria-labelledby="matrix-title">
+      <div class="panel__head">
+        <div>
+          <h2 id="matrix-title">Applications</h2>
+          <p class="panel__sub">Static assets stay relative so each target works behind a subdomain, a subpath, or Nginx root.</p>
+        </div>
+        <button class="btn" id="copy-urls-btn" type="button">Copy target URLs</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Application</th>
+              <th scope="col">Probe target</th>
+              <th scope="col">Status</th>
+              <th scope="col">Latency</th>
+              <th scope="col">Proxy</th>
+              <th scope="col">Instance</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="inspector" aria-labelledby="inspector-title">
+      <div class="panel__head">
+        <div>
+          <h2 id="inspector-title">Header inspector</h2>
+          <p class="panel__sub" id="inspector-sub">Choose an application row to compare raw forwarded headers and received path.</p>
+        </div>
+        <div class="panel__actions">
+          <span class="chip chip--cool measured" id="inspector-instance">No selection</span>
+          <button class="btn" id="copy-json-btn" type="button" disabled>Copy JSON</button>
+        </div>
+      </div>
+
+      <div class="inspector-body" id="inspector-body">
+        <div class="empty-state">
+          <p class="empty-state__title">No response captured yet</p>
+          <p class="empty-state__desc">Run Probe all or click Inspect on any application row to view its live request metadata.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="replicas" aria-labelledby="replicas-title">
+      <div class="panel__head">
+        <div>
+          <h2 id="replicas-title">Upstream replica and timeout checks</h2>
+          <p class="panel__sub">Send 6 sequential requests to check load balancing across API replicas, or test a bounded slow response.</p>
+        </div>
+        <div class="panel__actions">
+          <button class="btn" id="burst-btn" type="button">Send 6 requests</button>
+          <button class="btn" id="slow-btn" type="button">Test 1.5s delay</button>
+        </div>
+      </div>
+
+      <div class="replica-body" id="replica-body">
+        <div class="empty-state">
+          <p class="empty-state__title">No burst recorded</p>
+          <p class="empty-state__desc">Run npm run dev:replicas and place your Nginx upstream block in front of :4003 and :4004 to watch hits alternate.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__note">Hostgrid developer suite. Nginx configuration lives outside this repo.</span>
+      <div class="footer__links">
+        <span class="measured footer__origin" id="footer-origin"></span>
+        <a data-app-link="docs-site" href="./docs/">Docs</a>
+        <a data-app-link="workspace" href="./workspace/">Workspace</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

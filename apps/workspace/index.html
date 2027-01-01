@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hostgrid Workspace: Deployment Checklist SPA</title>
+  <meta name="description" content="Client-side routed deployment checklist SPA for verifying Nginx try_files fallback, CRUD API proxying, and replica identity.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" data-spa-route="checklist" href="./">
+        <svg class="brand__mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M6.5 10.2 9 12.6l4.7-5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand__name">Hostgrid Workspace</span>
+      </a>
+
+      <nav class="nav" aria-label="Workspace views">
+        <a class="nav__link" data-spa-route="checklist" href="./checklist">Checklist</a>
+        <a class="nav__link" data-spa-route="inspector" href="./inspector">Inspector</a>
+        <a class="nav__link" data-spa-route="settings" href="./settings">Settings</a>
+        <a class="nav__link" id="portal-back-link" href="../">Portal</a>
+      </nav>
+
+      <span class="chip chip--cool measured" id="api-instance-chip">API idle</span>
+    </div>
+  </header>
+
+  <main id="main" class="container main">
+    <p class="status-line" id="ws-status" role="status" aria-live="polite">Loading workspace…</p>
+    <div id="view-root" class="view-root"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Hostgrid Workspace SPA</span>
+      <span class="measured" id="ws-route-readout">/</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

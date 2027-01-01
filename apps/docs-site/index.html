@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hostgrid Docs: Route and Hosting Contracts</title>
+  <meta name="description" content="Developer reference for Hostgrid ports, paths, forwarded headers, SPA fallback, and multi-instance API behavior.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./index.html">
+        <svg class="brand__mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 3.5h8.5L16 7v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M6.5 10h7M6.5 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__name">Hostgrid Docs</span>
+      </a>
+
+      <nav class="nav" aria-label="Documentation">
+        <a class="nav__link" href="./index.html" aria-current="page">Contracts</a>
+        <a class="nav__link" href="./routing.html">Routing</a>
+        <a class="nav__link" href="./headers.html">Headers</a>
+        <a class="nav__link" id="portal-back-link" href="../">Portal</a>
+      </nav>
+
+      <span class="chip chip--cool measured" id="request-chip">Checking origin</span>
+    </div>
+  </header>
+
+  <main id="main" class="container doc-layout">
+    <aside class="doc-sidebar" aria-label="On this page">
+      <div class="search-box">
+        <label class="search-box__label" for="doc-search">Filter topics</label>
+        <input class="input" id="doc-search" type="search" placeholder="Search contracts, ports, SPA..." autocomplete="off">
+      </div>
+      <nav class="side-nav" aria-label="Sections">
+        <a class="side-nav__link" href="./index.html" aria-current="page">Overview and port matrix</a>
+        <a class="side-nav__link" href="./routing.html">Hosts and subpaths</a>
+        <a class="side-nav__link" href="./headers.html">Headers and replicas</a>
+      </nav>
+    </aside>
+
+    <article class="doc-content">
+      <header class="doc-head">
+        <h1>Hosting contracts</h1>
+        <p class="lead">Every Hostgrid target declares its own port, prefix rule, and health endpoint so you can author the Nginx layer independently.</p>
+      </header>
+
+      <p class="status-line" id="filter-status" role="status" aria-live="polite"></p>
+
+      <section class="doc-section" data-searchable="portal docs workspace api port matrix static root">
+        <h2>Port and path contract</h2>
+        <p>Start all four applications locally with <code class="measured">npm run dev</code>, or add a second API replica with <code class="measured">npm run dev:replicas</code>. Every served app binds <code class="measured">127.0.0.1</code> by default and accepts a <code class="measured">HOST</code> override for container or remote setups.</p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th scope="col">App</th>
+                <th scope="col">Port</th>
+                <th scope="col">Subdomain</th>
+                <th scope="col">Subpath</th>
+                <th scope="col">Prefix rule</th>
+                <th scope="col">Health</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="App">Portal</td>
+                <td data-label="Port" class="measured">4000</td>
+                <td data-label="Subdomain" class="measured">portal.local</td>
+                <td data-label="Subpath" class="measured">/</td>
+                <td data-label="Prefix rule">Direct or root</td>
+                <td data-label="Health" class="measured">/health</td>
+              </tr>
+              <tr>
+                <td data-label="App">Docs</td>
+                <td data-label="Port" class="measured">4001</td>
+                <td data-label="Subdomain" class="measured">docs.local</td>
+                <td data-label="Subpath" class="measured">/docs/</td>
+                <td data-label="Prefix rule">Strip prefix</td>
+                <td data-label="Health" class="measured">/health</td>
+              </tr>
+              <tr>
+                <td data-label="App">Workspace</td>
+                <td data-label="Port" class="measured">4002</td>
+                <td data-label="Subdomain" class="measured">workspace.local</td>
+                <td data-label="Subpath" class="measured">/workspace/</td>
+                <td data-label="Prefix rule">Strip prefix, SPA fallback</td>
+                <td data-label="Health" class="measured">/health</td>
+              </tr>
+              <tr>
+                <td data-label="App">API</td>
+                <td data-label="Port" class="measured">4003 / 4004</td>
+                <td data-label="Subdomain" class="measured">api.local</td>
+                <td data-label="Subpath" class="measured">/api/</td>
+                <td data-label="Prefix rule">Keep prefix</td>
+                <td data-label="Health" class="measured">/health</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" data-searchable="api endpoints tasks slow echo info apps health">
+        <h2>API surface</h2>
+        <p>The API upstream exposes JSON endpoints with strict input validation and a 64 KB body limit. Use it to verify non-GET HTTP methods, JSON bodies, timeouts, and load balancing.</p>
+        <ul class="spec-list">
+          <li><code class="measured">GET /health</code> returns service, instance ID, PID, uptime, and timestamp.</li>
+          <li><code class="measured">GET /api/info</code> and <code class="measured">GET /api/echo</code> inspect headers, received path, prefix check, and proxy detection.</li>
+          <li><code class="measured">GET /api/apps</code> returns the canonical four-app catalog.</li>
+          <li><code class="measured">GET / POST / PATCH / DELETE /api/tasks</code> manage checklist items stored in memory per API instance.</li>
+          <li><code class="measured">GET /api/slow?ms=1500</code> delays up to <code class="measured">5000 ms</code> so you can verify timeout settings.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" data-searchable="verification static docs workspace standalone root">
+        <h2>Independent deployment</h2>
+        <p>Each static app (<code class="measured">apps/portal</code>, <code class="measured">apps/docs-site</code>, <code class="measured">apps/workspace</code>) keeps its own <code class="measured">tokens.css</code>, <code class="measured">base.css</code>, <code class="measured">styles.css</code>, and <code class="measured">app.js</code> using relative URLs. You can serve any directory directly from Nginx <code class="measured">root</code> or proxy to its Node server.</p>
+      </section>
+
+      <nav class="pager" aria-label="Next page">
+        <span></span>
+        <a class="pager__link" href="./routing.html">Next: Hosts and subpaths</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Hostgrid Docs</span>
+      <span class="measured" id="docs-origin"></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

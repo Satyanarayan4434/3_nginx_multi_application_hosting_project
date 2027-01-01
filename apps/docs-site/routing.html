@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routing Patterns: Hostgrid Docs</title>
+  <meta name="description" content="How Hostgrid apps expect virtual host, subpath prefix stripping, static root, and SPA fallback routing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./index.html">
+        <svg class="brand__mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 3.5h8.5L16 7v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M6.5 10h7M6.5 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__name">Hostgrid Docs</span>
+      </a>
+
+      <nav class="nav" aria-label="Documentation">
+        <a class="nav__link" href="./index.html">Contracts</a>
+        <a class="nav__link" href="./routing.html" aria-current="page">Routing</a>
+        <a class="nav__link" href="./headers.html">Headers</a>
+        <a class="nav__link" id="portal-back-link" href="../">Portal</a>
+      </nav>
+
+      <span class="chip chip--cool measured" id="request-chip">Checking origin</span>
+    </div>
+  </header>
+
+  <main id="main" class="container doc-layout">
+    <aside class="doc-sidebar" aria-label="On this page">
+      <div class="search-box">
+        <label class="search-box__label" for="doc-search">Filter topics</label>
+        <input class="input" id="doc-search" type="search" placeholder="Search routing rules..." autocomplete="off">
+      </div>
+      <nav class="side-nav" aria-label="Sections">
+        <a class="side-nav__link" href="./index.html">Overview and port matrix</a>
+        <a class="side-nav__link" href="./routing.html" aria-current="page">Hosts and subpaths</a>
+        <a class="side-nav__link" href="./headers.html">Headers and replicas</a>
+      </nav>
+    </aside>
+
+    <article class="doc-content">
+      <header class="doc-head">
+        <h1>Virtual hosts and subpaths</h1>
+        <p class="lead">The same four apps support name-based server blocks, single-origin subpath routing, and direct static serving.</p>
+      </header>
+
+      <p class="status-line" id="filter-status" role="status" aria-live="polite"></p>
+
+      <section class="doc-section" data-searchable="virtual host subdomain server_name hosts file portal.local docs.local workspace.local api.local">
+        <h2>Name-based virtual hosts</h2>
+        <p>Map local hostnames (<code class="measured">portal.local</code>, <code class="measured">docs.local</code>, <code class="measured">workspace.local</code>, <code class="measured">api.local</code>) to <code class="measured">127.0.0.1</code> in your hosts file, then route each hostname in its own server block. Switch Portal to Subdomain mode to probe all four origins together.</p>
+      </section>
+
+      <section class="doc-section" data-searchable="subpath trailing slash prefix strip preserve proxy_pass docs workspace api">
+        <h2>Subpath prefix rules</h2>
+        <p>When serving everything from one hostname on port 80, pay attention to whether each upstream expects its prefix kept or stripped:</p>
+        <ul class="spec-list">
+          <li><strong>Keep prefix for API:</strong> <code class="measured">/api/tasks</code> must arrive at <code class="measured">:4003</code> as <code class="measured">/api/tasks</code>. Stripping it triggers a <code class="measured">404</code> explaining the mismatch.</li>
+          <li><strong>Strip prefix for Docs:</strong> <code class="measured">/docs/routing.html</code> must arrive at <code class="measured">:4001</code> as <code class="measured">/routing.html</code>.</li>
+          <li><strong>Strip prefix for Workspace:</strong> <code class="measured">/workspace/checklist</code> must arrive at <code class="measured">:4002</code> as <code class="measured">/checklist</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" data-searchable="spa fallback try_files history api workspace board inspector settings 404">
+        <h2>SPA fallback behavior</h2>
+        <p>Workspace uses single-segment History API routes (<code class="measured">/</code>, <code class="measured">/checklist</code>, <code class="measured">/inspector</code>, <code class="measured">/settings</code>). Reloading <code class="measured">/checklist</code> directly must serve <code class="measured">index.html</code> with HTTP <code class="measured">200</code>, while missing asset extensions such as <code class="measured">.css</code> or <code class="measured">.js</code> must still return <code class="measured">404</code>.</p>
+        <p>The Node server on <code class="measured">:4002</code> marks fallback responses with <code class="measured">X-App-Fallback: index.html</code> so you can tell when fallback ran versus a static file match.</p>
+      </section>
+
+      <nav class="pager" aria-label="Pagination">
+        <a class="pager__link" href="./index.html">Previous: Hosting contracts</a>
+        <a class="pager__link" href="./headers.html">Next: Headers and replicas</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Hostgrid Docs</span>
+      <span class="measured" id="docs-origin"></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
